@@ -1,7 +1,7 @@
 import tailwind from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 export default {
-  base: "/parking-map-sofia/",
+  base: "/ParkingMapSofia/",
   plugins: [
     tailwind(),
     VitePWA({

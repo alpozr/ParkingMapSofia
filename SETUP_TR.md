@@ -10,7 +10,7 @@ npm ci
 npm run dev
 ```
 
-3. Terminaldeki `http://localhost:5173/parking-map-sofia/` adresine gidin. Port doluysa Vite'ın yazdığı portu kullanın. HTML dosyasına çift tıklamak yeterli değildir.
+3. Terminaldeki `http://localhost:5173/ParkingMapSofia/` adresine gidin. Port doluysa Vite'ın yazdığı portu kullanın. HTML dosyasına çift tıklamak yeterli değildir.
 4. GPS isteğe bağlıdır. Haritaya dokunarak merkezi değiştirin. Sağ alttaki mavi düğmeyle bu koordinatları düzenleyip kişisel nokta kaydedin. Telefonda yakın park panelinin üst çizgisine dokunarak listeyi büyütün.
 5. Yer adını yazın ve yerel listeden seçin. Kapı numaralı adreslerde büyüteç veya Enter çevrimiçi sorgu başlatır. Profil üzerinden bu isteği kapatabilirsiniz. Misafir kayıtlarını tarayıcı verilerini silmeden önce dışa aktarın.
 
@@ -33,7 +33,7 @@ Linux'ta Chromium sistem paketleri eksikse `npx playwright install --with-deps c
 1. [Supabase](https://supabase.com/dashboard) üzerinde ayrı bir ücretsiz proje açın. Mevcut uygulamanın projesini kullanmayın. Kota doluysa ücretli plana geçmeden misafir modunda devam edin.
 2. SQL Editor'da yeni sorgu açın. `supabase/migrations/202612110001_init.sql` içeriğini yeni, boş projede **bir kez** çalıştırın. `private_maps` ve `parking_spots` tablolarında RLS etkin, Storage içindeki `parking` kovası özel olmalı.
 3. Project Settings → API Keys bölümünden `sb_publishable_` ile başlayan anahtarı, Connect bölümünden proje URL'sini alın. `.env.example` dosyasını `.env.local` adıyla kopyalayın. İlk iki değişkeni doldurun. Vite'ı yeniden başlatın. Hiçbir gizli anahtarı bu dosyaya koymayın.
-4. Authentication → URL Configuration altında Site URL olarak `https://alpozr.github.io/parking-map-sofia/` kullanın. Redirect URLs listesine aynı adresi ve `http://localhost:5173/parking-map-sofia/` ekleyin. Önizleme ile giriş gerekiyorsa `http://127.0.0.1:4173/parking-map-sofia/` adresini de ekleyin.
+4. Authentication → URL Configuration altında Site URL olarak `https://alpozr.github.io/ParkingMapSofia/` kullanın. Redirect URLs listesine aynı adresi ve `http://localhost:5173/ParkingMapSofia/` ekleyin. Önizleme ile giriş gerekiyorsa `http://127.0.0.1:4173/ParkingMapSofia/` adresini de ekleyin.
 5. Authentication → Providers bölümünde Email sağlayıcısını etkinleştirin. Profil ekranından giriş bağlantısı gönderin, aynı tarayıcıda açın. Varsayılan e-posta servisi alıcı ve gönderim kısıtları uygulayabilir. Genel kullanıma açarken kendi SMTP sağlayıcınızın kotasını inceleyin.
 6. İki test hesabıyla ayrı tarayıcılarda giriş yapın. Birinde özel kayıt ve fotoğraf oluşturun, diğerinde görünmediğini kontrol edin. İlk hesapla ikinci cihazda sayfayı yenileyin. SQL politikaları için otomatik testler yalnızca geçici yerel PostgreSQL kullanır.
 
@@ -47,7 +47,7 @@ Linux'ta Chromium sistem paketleri eksikse `npx playwright install --with-deps c
 
 ## 5. Bağımsız GitHub Pages yayını
 
-1. [Yeni depo](https://github.com/new) ekranında sahibi **alpozr**, adı **parking-map-sofia**, görünürlüğü **Public** olan boş bir depo oluşturun. README, lisans ve gitignore eklemeyin.
+1. [Yeni depo](https://github.com/new) ekranında sahibi **alpozr**, adı **ParkingMapSofia**, görünürlüğü **Public** olan boş bir depo oluşturun. README, lisans ve gitignore eklemeyin.
 2. Depoda Settings → Pages → Build and deployment → Source → **GitHub Actions** seçin. Bu seçenek ilk commit'ten sonra görünürse seçip Actions ekranından iş akışını yeniden çalıştırın.
 3. Bulut kullanacaksanız Settings → Secrets and variables → Actions → Variables alanına `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` ekleyin. İsteğe bağlı sağlayıcı adreslerini de buradan tanımlayabilirsiniz. Tüm VITE değişkenleri herkese açıktır.
 4. ZIP ile başlıyorsanız aşağıdaki ilk bloğu çalıştırın. Hazır Git deposunda bu bloğu atlayın.
@@ -61,11 +61,11 @@ git commit -m "ParkingMap Sofia"
 5. `git remote -v` ile hedefi kontrol edin. Origin yoksa ekleyip gönderin. Başka bir projeye ait origin görürseniz klasörü kontrol edin.
 
 ```sh
-git remote add origin https://github.com/alpozr/parking-map-sofia.git
+git remote add origin https://github.com/alpozr/ParkingMapSofia.git
 git push -u origin main
 ```
 
-6. Actions → ParkingMap Pages altında verify ve deploy adımları başarılı olduğunda [yayın adresini](https://alpozr.github.io/parking-map-sofia/) açın. Profil sayfasında yenileme yapın. Değişkenleri sonradan eklediyseniz yeni build başlatın.
+6. Actions → ParkingMap Pages altında verify ve deploy adımları başarılı olduğunda [yayın adresini](https://alpozr.github.io/ParkingMapSofia/) açın. Profil sayfasında yenileme yapın. Değişkenleri sonradan eklediyseniz yeni build başlatın.
 
 ## 6. Telefona ekleme
 

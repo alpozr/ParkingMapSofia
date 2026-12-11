@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-const baseURL = "http://127.0.0.1:4173/parking-map-sofia/";
+const baseURL = "http://127.0.0.1:4173/ParkingMapSofia/";
 export default defineConfig({
   testDir: "tests",
   timeout: 30000,

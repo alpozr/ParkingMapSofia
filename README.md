@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Yerel adres genellikle http://localhost:5173/parking-map-sofia/ olur. İlk açılışta merkezi Sofya görünür. GPS simgesi izin ister. Konum sunucuya otomatik kaydedilmez. Haritada dokunduğunuz nokta yeni merkez olur. Mavi ekleme düğmesi merkez koordinatlarıyla form açar. İsterseniz elle değiştirin. Liste başlığının üstündeki tutamaç mobilde genişletir. Filtreleri yana kaydırabilir veya katmanlar panelinden seçebilirsiniz.
+Yerel adres genellikle http://localhost:5173/ParkingMapSofia/ olur. İlk açılışta merkezi Sofya görünür. GPS simgesi izin ister. Konum sunucuya otomatik kaydedilmez. Haritada dokunduğunuz nokta yeni merkez olur. Mavi ekleme düğmesi merkez koordinatlarıyla form açar. İsterseniz elle değiştirin. Liste başlığının üstündeki tutamaç mobilde genişletir. Filtreleri yana kaydırabilir veya katmanlar panelinden seçebilirsiniz.
 
 | Komut | İşlev |
 |---|---|
@@ -107,7 +107,7 @@ Supabase'te **ayrı** proje oluşturup [migration](supabase/migrations/202612110
 
 ## Yayın, PWA ve maliyet
 
-Boş alpozr/parking-map-sofia deposunda Settings → Pages → GitHub Actions seçin. İstemci değişkenlerini Repository variables olarak ekleyip main'e gönderin. [İş akışı](.github/workflows/pages.yml) PR'larda doğrulama yapar, main'de test ve derleme başarılı olunca dist yayınlar. Hedef https://alpozr.github.io/parking-map-sofia/ adresidir. Vite tabanı ve hash rotaları alt dizinde yenilemeyi destekler. Yayın adımları [SETUP_TR.md](SETUP_TR.md) dosyasındadır.
+Boş alpozr/ParkingMapSofia deposunda Settings → Pages → GitHub Actions seçin. İstemci değişkenlerini Repository variables olarak ekleyip main'e gönderin. [İş akışı](.github/workflows/pages.yml) PR'larda doğrulama yapar, main'de test ve derleme başarılı olunca dist yayınlar. Hedef https://alpozr.github.io/ParkingMapSofia/ adresidir. Vite tabanı ve hash rotaları alt dizinde yenilemeyi destekler. Yayın adımları [SETUP_TR.md](SETUP_TR.md) dosyasındadır.
 
 iPhone'da Safari → Paylaş → Ana Ekrana Ekle, Android'de Chrome → Uygulamayı yükle. İlk çevrimiçi açılışta Workbox yaklaşık 8 MB kabuk, harita geometrisi ve yerel veriyi saklar. Güncelleme bildirimiyle yeni sürüm yüklenir. Çevrimdışı yerel arama, harita ve misafir özellikleri kullanılabilir. Dış navigasyon, raster, bulut ve çevrimiçi sorgular bağlantı gerektirir. Sayaç cihazdaki bitiş zamanından hesaplanır. iOS dahil arka planda veya kapalı uygulamada bildirim garantisi yoktur.
 

@@ -60,7 +60,7 @@ test("locale, theme, Pages refresh", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await expect(page.getByText("Light theme")).toBeVisible();
-  await expect(page).toHaveURL(/parking-map-sofia\/#profile/);
+  await expect(page).toHaveURL(/ParkingMapSofia\/#profile/);
 });
 test("API failure keeps map", async ({ page }) => {
   await page.route("**/api/interpreter", (r) => r.fulfill({ status: 429 }));
