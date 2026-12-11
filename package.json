@@ -1,0 +1,43 @@
+{
+  "name": "parking-map-sofia",
+  "version": "1.0.0",
+  "description": "Sofia parking map and private parking journal",
+  "scripts": {
+    "test": "vitest run src",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "e2e": "playwright test",
+    "preview": "vite preview --bypass-lock",
+    "format": "prettier --write src tests scripts/*.mjs *.ts"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.1",
+    "@supabase/supabase-js": "2.120.0",
+    "leaflet": "1.9.4",
+    "leaflet.heat": "1.0.1",
+    "leaflet.markercluster": "1.5.3",
+    "lucide-react": "1.90.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "private": true,
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite-postgis": "0.3.3",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/leaflet": "1.9.23",
+    "@types/leaflet.heat": "0.2.5",
+    "@types/leaflet.markercluster": "1.5.6",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "prettier": "3.10.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.2"
+  }
+}
