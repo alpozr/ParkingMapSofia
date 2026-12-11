@@ -113,6 +113,7 @@ function App() {
   const [end, setEnd] = useState(Number(localStorage.getItem("pm-end")) || 0),
     [zones, zone] = useState<string[]>([]),
     [heat, setHeat] = useState<L.Layer>();
+  const [street, setStreet] = useState<import("./map").Street>();
   const [spot, select] = useState<Spot>();
   const [conflict, stale] = useState(false);
   const [backend, connect] = useState<Backend>(),
@@ -292,11 +293,13 @@ function App() {
         move({ ...p });
         api.current?.abort();
       },
-      (p) => {
-        ref.current!.map.panTo(p);
+      (p, segment) => {
+        setStreet(segment);
+        select(undefined);
+        ref.current!.map.panTo(p, { animate: false });
         aim(undefined);
         query("");
-        open("");
+        open(segment ? "street" : "");
         expand(false);
       },
     );
@@ -426,6 +429,16 @@ function App() {
       ),
     [filter, spots, mine, courier, road, visits],
   );
+  useEffect(() => {
+    const group = ref.current!.selection.clearLayers();
+    if (street && panel === "street")
+      L.polyline(street.line, {
+        interactive: false,
+        color: "#185ce3",
+        weight: 7,
+        opacity: 0.72,
+      }).addTo(group);
+  }, [street, panel]);
   function show(s: Spot) {
     select(s);
     open("detail");
@@ -812,6 +825,61 @@ function App() {
           <X />
         </button>
         {!panel && <h2>{t(tabs[tab])}</h2>}
+        {panel === "street" && street && (
+          <>
+            <h2>{street.name || t("Yol kenarı|Roadside|Край пътя")}</h2>
+            <p>
+              {t(
+                "OSM yol çizim yönüne göre|Relative to OSM way direction|По посока на линията в OSM",
+              )}
+            </p>
+            {["left", "right"].map((side) => {
+              const entry = spots.find(
+                (s) => s.id === "way/" + street.id + "#" + side,
+              );
+              const lane = entry?.tags.parking;
+              const status = !entry
+                ? t("Park bilgisi yok|No parking data|Няма данни")
+                : kind(entry) === 5
+                  ? t(labels[5])
+                  : lane === "lane" || lane === "parallel"
+                    ? t("Park şeridi|Parking lane|Лента за паркиране")
+                    : t("OSM kaydı|OSM record|OSM запис") + " · " + lane;
+              return (
+                <article key={side}>
+                  <strong>
+                    {t(side === "left" ? "Sol|Left|Ляво" : "Sağ|Right|Дясно")}
+                  </strong>
+                  <span>{status}</span>
+                  {entry && (
+                    <button
+                      className="go ml-auto"
+                      onClick={() => {
+                        select(entry);
+                        open("detail");
+                      }}
+                    >
+                      {t("Detay|Details|Детайли")}
+                    </button>
+                  )}
+                </article>
+              );
+            })}
+            <p>
+              {t(
+                "Kayıt eksikliği park izni anlamına gelmez. Tabelaları kontrol edin.|Missing data does not mean parking is allowed. Check signs.|Липсата на данни не означава разрешение. Проверете знаците.",
+              )}
+            </p>
+            <a
+              target="_blank"
+              rel="noreferrer"
+              href={"https://www.openstreetmap.org/way/" + street.id}
+            >
+              OSM · {street.id} ↗
+            </a>
+            <button onClick={() => open("edit")}>{add}</button>
+          </>
+        )}
         {panel === "layers" && (
           <>
             <h2>{t("Katmanlar|Layers|Слоеве")}</h2>
@@ -826,7 +894,19 @@ function App() {
             >
               OpenStreetMap {tiles ? "✓" : ""}
             </button>
-            <button aria-pressed={road} onClick={() => roadLayer(!road)}>
+            <p>
+              {t(
+                "Sokak bilgisi için yaklaşıp yola dokunun. Bu katman ek işaretleri gösterir.|Zoom in and tap a street for details. This layer shows extra markers.|Увеличете и докоснете улица. Слоят показва допълнителни маркери.",
+              )}
+            </p>
+            <button
+              aria-pressed={road}
+              onClick={() => {
+                roadLayer(!road);
+                if (!road) setFilter(0);
+              }}
+            >
+              {road ? "✓ " : ""}
               {t("Yol kenarı|Roadside|Край пътя")}
             </button>
             <p>

@@ -654,3 +654,7 @@ section[hidden] {
     top: 222px;
   }
 }
+section > button[aria-pressed="true"]:not(.primary) {
+  color: white;
+  background: #185ce3;
+}

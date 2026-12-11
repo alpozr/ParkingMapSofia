@@ -27,7 +27,9 @@ for o in osmium.FileProcessor(sys.argv[1]).with_locations():
   h=t.get('highway')
   k=4 if t.get('leisure') in ('park','garden') or t.get('landuse') in ('grass','forest','meadow') or t.get('natural')=='wood' else 5 if 'waterway'in t or t.get('natural')=='water' else 3 if h in ('primary','trunk','motorway','secondary') else 2 if h in ('tertiary','residential','unclassified','living_street','pedestrian') else 1 if h in ('service','footway','path') else 0
   if k and (k!=1 or (42.66<x<42.73 and 23.28<y<23.37)):
-   roads.append([k,name if k in (2,3,4) else '',[round((p-z)*100000) for pt in pts for p,z in zip(pt,[42.7,23.3])]])
+   line=[k,name if k in (2,3,4) else '',[round((p-z)*100000) for pt in pts for p,z in zip(pt,[42.7,23.3])]]
+   if k in (2,3):line.append(o.id)
+   roads.append(line)
 for rid,t,date,ids in rels:
  pts=[p for i in ids for p in bounds.get(i,[])]
  if pts:

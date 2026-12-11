@@ -3,9 +3,13 @@ import "leaflet.markercluster";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import { kind, colors, type Spot, type Point } from "./data";
-type Road = [number, string, number[]];
+type Road = [number, string, number[], number?];
+export type Street = { name: string; id: number; line: L.LatLng[] };
 export const center = { lat: 42.6967, lng: 23.3241 };
-export function setup(change: (p: Point) => void, pick: (p: Point) => void) {
+export function setup(
+  change: (p: Point) => void,
+  pick: (p: Point, street?: Street) => void,
+) {
   const map = L.map("map", {
     zoomControl: false,
     minZoom: 12,
@@ -138,12 +142,61 @@ export function setup(change: (p: Point) => void, pick: (p: Point) => void) {
       draw();
     })
     .catch(() => tile.addTo(map));
+  const selection = L.layerGroup().addTo(map);
+  // Match the touch to the nearest segment in the same projected units as the canvas.
+  function streetAt(point: L.Point): Street | undefined {
+    const zoom = map.getZoom();
+    if (zoom < 16) return;
+    const origin = map.latLngToContainerPoint([42.7, 23.3]);
+    const scale = (256 * 2 ** zoom) / 36e6;
+    let best = 22,
+      match: Road | undefined;
+    for (const road of roads) {
+      const [, , p, id] = road;
+      if (!id) continue;
+      let x = origin.x + p[1] * scale,
+        y = origin.y - p[0] * scale;
+      for (let i = 2; i < p.length; i += 2) {
+        const u = origin.x + p[i + 1] * scale,
+          v = origin.y - p[i] * scale;
+        if (
+          point.x >= Math.min(x, u) - best &&
+          point.x <= Math.max(x, u) + best &&
+          point.y >= Math.min(y, v) - best &&
+          point.y <= Math.max(y, v) + best
+        ) {
+          const d = L.LineUtil.pointToSegmentDistance(
+            point,
+            L.point(x, y),
+            L.point(u, v),
+          );
+          if (d < best) {
+            best = d;
+            match = road;
+          }
+        }
+        x = u;
+        y = v;
+      }
+    }
+    if (!match) return;
+    const [, name, p, id] = match,
+      line: L.LatLng[] = [];
+    for (let i = 0; i < p.length; i += 2)
+      line.push(
+        map.containerPointToLatLng([
+          origin.x + p[i + 1] * scale,
+          origin.y - p[i] * scale,
+        ]),
+      );
+    return { id: id!, name, line };
+  }
   map
     .on("moveend resize", () => {
       draw();
       change(map.getCenter());
     })
-    .on("click", (e) => pick(e.latlng));
+    .on("click", (e) => pick(e.latlng, streetAt(e.containerPoint)));
   let group = L.markerClusterGroup({
     maxClusterRadius: 48,
     animate: false,
@@ -159,6 +212,7 @@ export function setup(change: (p: Point) => void, pick: (p: Point) => void) {
     map,
     tile,
     overlay,
+    selection,
     show(spots: Spot[], select: (s: Spot) => void) {
       group.clearLayers();
       const bounds = map.getBounds().pad(0.18);

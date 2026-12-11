@@ -104,3 +104,32 @@ test("address provider runs on submit only", async ({ page }) => {
   await expect(page.locator("output")).toBeVisible();
   expect(requests).toBe(1);
 });
+test.describe("street taps", () => {
+  test.use({ hasTouch: true });
+  test("roadside toggle and Tsar Asen", async ({ page }) => {
+    await page.getByLabel("Katmanlar").tap();
+    const toggle = page.getByRole("button", { name: /Yol kenarı/ });
+    await toggle.tap();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toContainText("✓");
+    await toggle.tap();
+    await page.locator("section .close").tap();
+    await page.locator(".search input").fill("Цар Асен");
+    await page
+      .locator(".results button")
+      .filter({ hasText: /^Цар Асен ·/ })
+      .first()
+      .tap();
+    await page.waitForFunction(
+      () => !document.querySelector(".leaflet-pan-anim"),
+    );
+    await page.touchscreen.tap(165, 448);
+    await expect(page.getByRole("heading", { name: "Цар Асен" })).toBeVisible({
+      timeout: 4000,
+    });
+    await expect(page.locator('a[href$="/way/255062643"]')).toBeVisible();
+    await expect(
+      page.getByText("Park bilgisi yok", { exact: true }),
+    ).toHaveCount(2);
+  });
+});
