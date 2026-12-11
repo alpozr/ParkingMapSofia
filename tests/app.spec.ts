@@ -127,9 +127,26 @@ test.describe("street taps", () => {
     await expect(page.getByRole("heading", { name: "Цар Асен" })).toBeVisible({
       timeout: 4000,
     });
+    await expect(page.locator(".zone-info")).toContainText(
+      "Blue Zone · Alt bölge 10",
+    );
     await expect(page.locator('a[href$="/way/255062643"]')).toBeVisible();
     await expect(
       page.getByText("Park bilgisi yok", { exact: true }),
     ).toHaveCount(2);
   });
+});
+test("paid overlays remain independently switchable after reload", async ({
+  page,
+}) => {
+  await page.getByLabel("Katmanlar").click();
+  const blue = page.getByRole("button", { name: /Blue Zone/ });
+  await expect(blue).toHaveAttribute("aria-pressed", "true");
+  await blue.click();
+  await page.reload();
+  await page.getByLabel("Katmanlar").click();
+  await expect(blue).toHaveAttribute("aria-pressed", "false");
+  await expect(
+    page.getByRole("button", { name: /Green Zone/ }),
+  ).toHaveAttribute("aria-pressed", "true");
 });

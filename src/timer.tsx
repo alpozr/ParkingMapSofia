@@ -1,18 +1,7 @@
 import { createPortal } from "react-dom";
 import { useState, useEffect } from "react";
-import { remaining, price, type Tariff } from "./stats";
-import zones from "./zones.json";
-export const source = "https://sofiatraffic.bg/bg/parking";
-export const regions = zones as Record<
-  string,
-  {
-    tariff?: Tariff;
-    geo?: GeoJSON.GeoJsonObject;
-    source?: string;
-    verified?: string;
-  }
->;
-export const unknown = "Doğrulanmadı|Unverified|Непотвърдено";
+import { remaining } from "./stats";
+import { Rates } from "./zone";
 export function Clock({
   end,
   set,
@@ -35,8 +24,6 @@ export function Clock({
         .slice(0, 16),
     );
   const left = remaining(end, now),
-    tariff = regions[zone].tariff,
-    cost = price(start, duration, tariff),
     done = t("Park süresi bitti|Parking time ended|Времето изтече");
   useEffect(() => {
     if (!end) return;
@@ -87,16 +74,12 @@ export function Clock({
         <option value="Blue">Blue Zone</option>
         <option value="Green">Green Zone</option>
       </select>
-      <p>{cost === null ? t(unknown) : "≈ €" + cost}</p>
-      {tariff && (
-        <p>
-          {tariff.from} – {tariff.to} · {tariff.maxMinutes} min · SMS{" "}
-          {tariff.sms} <a href={tariff.pay}>{t("Öde|Pay|Плати")}</a>
-        </p>
-      )}
-      <a href={tariff?.source || source} target="_blank" rel="noreferrer">
-        CGM ↗
-      </a>
+      <Rates k={zone === "Blue" ? "Blue" : "Green"} t={t} />
+      <p>
+        {t(
+          "CGM yayın tarihi. Geçerlilik ve tatil istisnaları doğrulanmadı. Sayaç ödeme yapmaz.|CGM publication date. Validity and holiday exceptions unverified. Timer does not pay.|Дата на публикация на ЦГМ. Валидност и празници непотвърдени. Таймерът не плаща.",
+        )}
+      </p>
       <p>
         {t(
           "Uygulama kapalıyken bildirim garanti edilmez.|Background notifications are not guaranteed.|Без гаранция за известия във фонов режим.",

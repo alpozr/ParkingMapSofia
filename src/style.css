@@ -658,3 +658,51 @@ section > button[aria-pressed="true"]:not(.primary) {
   color: white;
   background: #185ce3;
 }
+.zone-info,
+.rate {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--soft);
+  border-left: 4px solid var(--sub);
+  line-height: 1.55;
+}
+.zone-info summary {
+  cursor: pointer;
+  color: var(--blue);
+  padding-top: 8px;
+  font-weight: 600;
+}
+.zone-info .rate {
+  padding: 0;
+  border: 0;
+}
+.zone-toggle {
+  margin: 3px 0;
+  background: var(--soft);
+}
+.zone-toggle i {
+  outline: 2px solid white;
+}
+button.area-label {
+  position: fixed;
+  top: calc(var(--top) + 183px);
+  left: 14px;
+  background: var(--bg);
+  font-size: 12px;
+  padding: 0 12px;
+  box-shadow: var(--shadow);
+  border-radius: 22px;
+  min-height: 38px;
+}
+@media (min-width: 760px) {
+  button.area-label {
+    left: 430px;
+    top: 24px;
+  }
+}
+@media (max-height: 550px) {
+  button.area-label {
+    display: none;
+  }
+}

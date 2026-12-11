@@ -72,7 +72,8 @@ const folders = [
   "Ücretsiz park yerleri|Free parking|Безплатни",
 ];
 import { lazy, Suspense } from "react";
-import { Clock, source, regions, unknown } from "./timer";
+import { Clock } from "./timer";
+import { zoneAt, ZoneInfo, areas, keys, tint, gallery } from "./zone";
 import { stats } from "./stats";
 import { levels, outcomes } from "./analysisData";
 const Analysis = lazy(() => import("./analysis"));
@@ -111,7 +112,10 @@ function App() {
   const [loaded, markLoaded] = useState(false);
   const [refreshed, stamp] = useState(localStorage.getItem("pm-date"));
   const [end, setEnd] = useState(Number(localStorage.getItem("pm-end")) || 0),
-    [zones, zone] = useState<string[]>([]),
+    [zones, zone] = useState(() =>
+      keys.filter((k) => localStorage.getItem("pm-zone-" + k) !== "off"),
+    ),
+    [streetPoint, pointAt] = useState<Point>(center),
     [heat, setHeat] = useState<L.Layer>();
   const [street, setStreet] = useState<import("./map").Street>();
   const [spot, select] = useState<Spot>();
@@ -284,6 +288,7 @@ function App() {
     search = useRef<AbortController | null>(null);
   const courier = tab === 1,
     base = target || origin;
+  const currentArea = useMemo(() => zoneAt(base), [base]);
   const failure = t(
     "Bağlantı hatası · Yerel veri kullanılıyor|Connection error · Using local data|Грешка · Локални данни",
   );
@@ -295,6 +300,7 @@ function App() {
       },
       (p, segment) => {
         setStreet(segment);
+        pointAt(p);
         select(undefined);
         ref.current!.map.panTo(p, { animate: false });
         aim(undefined);
@@ -404,11 +410,16 @@ function App() {
   useEffect(() => {
     let g = L.layerGroup().addTo(ref.current!.map);
     zones.forEach((k) => {
-      let r = regions[k];
-      if (r.geo && r.verified && r.source)
-        L.geoJSON(r.geo, {
-          style: { color: k === "Blue" ? "#2166eb" : "#008656" },
-        }).addTo(g);
+      L.geoJSON(areas[k], {
+        interactive: false,
+        style: {
+          color: tint[k],
+          fillOpacity: 0.13,
+          opacity: 0.68,
+          weight: 2,
+          dashArray: "5 4",
+        },
+      }).addTo(g);
     });
     return () => {
       g.remove();
@@ -727,6 +738,21 @@ function App() {
       >
         <MapPinPlus size={26} />
       </button>
+      {!panel && tab < 2 && zones.length > 0 && (
+        <button className="area-label" onClick={() => open("layers")}>
+          {currentArea &&
+          currentArea !== "edge" &&
+          zones.includes(currentArea.zone) ? (
+            <>
+              <i style={{ background: tint[currentArea.zone] }} />
+              {currentArea.zone} Zone
+            </>
+          ) : (
+            t("Bölge haritası|Zone map|Карта на зоните")
+          )}{" "}
+          · {t("2020 arşivi|2020 archive|Архив 2020")}
+        </button>
+      )}
       <div className="tools">
         <button
           aria-label={t("Katmanlar|Layers|Слоеве")}
@@ -828,6 +854,7 @@ function App() {
         {panel === "street" && street && (
           <>
             <h2>{street.name || t("Yol kenarı|Roadside|Край пътя")}</h2>
+            <ZoneInfo p={streetPoint} t={t} />
             <p>
               {t(
                 "OSM yol çizim yönüne göre|Relative to OSM way direction|По посока на линията в OSM",
@@ -909,27 +936,41 @@ function App() {
               {road ? "✓ " : ""}
               {t("Yol kenarı|Roadside|Край пътя")}
             </button>
+            <h3 className="mt-4 font-bold">
+              {t("Ücretli park bölgeleri|Paid parking zones|Платени зони")}
+            </h3>
             <p>
-              <a href={source} target="_blank" rel="noreferrer">
-                CGM ↗
-              </a>
+              {t(
+                "Her iki renk de ücretli. Kesikli sınırlar 2020 verisidir. Kapsam kısmi, güncelliği doğrulanmadı. Renksiz alan ücretsiz sayılmaz.|Both zones are paid. Dashed boundaries from 2020 are partial and unverified today. Unshaded does not mean free.|И двете зони са платени. Пунктираните граници от 2020 г. са частични и непотвърдени днес. Без цвят не означава безплатно.",
+              )}
             </p>
-            {Object.entries(regions).map(([k, r]) => (
-              <button
-                key={k}
-                disabled={!r.source || !r.geo || !r.verified}
-                aria-pressed={zones.includes(k)}
-                onClick={() =>
-                  zone(
-                    zones.includes(k)
-                      ? zones.filter((x) => x !== k)
-                      : [...zones, k],
-                  )
-                }
-              >
-                {k} Zone · {r.verified || t(unknown)}
-              </button>
+            {keys.map((k) => (
+              <div className="flex items-center gap-3" key={k}>
+                <button
+                  className="zone-toggle px-3"
+                  aria-pressed={zones.includes(k)}
+                  onClick={() => {
+                    const on = !zones.includes(k);
+                    localStorage.setItem("pm-zone-" + k, on ? "on" : "off");
+                    zone(on ? [...zones, k] : zones.filter((x) => x !== k));
+                  }}
+                >
+                  <i style={{ background: tint[k] }} />
+                  {k} Zone {zones.includes(k) ? "✓" : ""}
+                </button>
+                <a href={gallery(k)} target="_blank" rel="noreferrer">
+                  CGM ↗
+                </a>
+              </div>
             ))}
+            <a
+              href="https://sofiaplan.bg/api/#dataset-34"
+              target="_blank"
+              rel="noreferrer"
+            >
+              SofiaPlan · 01.09.2020 ↗
+            </a>
+            <ZoneInfo p={base} t={t} />
             <p>
               OSM · BBBike · 2026-12-05{" "}
               {refreshed && " · Overpass " + refreshed}
@@ -1219,6 +1260,7 @@ function App() {
         {panel === "detail" && spot && (
           <>
             <h2>{title(spot)}</h2>
+            <ZoneInfo p={spot} t={t} />
             {t(labels[kind(spot)])} · {t(fields.fee)} — {feeLabel(spot)}{" "}
             {gps && "GPS " + distance(gps, spot) + " m"}
             {target && (
